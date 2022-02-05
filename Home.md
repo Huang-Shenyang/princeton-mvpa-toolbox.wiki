@@ -1,6 +1,7 @@
 # MVPA lab tutorial #
 
 ---
+## Reference ##
 This tutorial compiles information from several posts from the original toolbox Wiki, including 
 * [Setup](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/wiki/Setup)
 * [TutorialIntro](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/wiki/TutorialIntro)
@@ -29,32 +30,26 @@ in order to provide a comprehensive walkthrough of the lab session on multivaria
 ## Install the toolbox ##
 * The `princeton-mvpa-toolbox` has already been downloaded into `/share/apps/princeton-mvpa-toolbox-master`. Note that we are using an [adapted version](https://github.com/Huang-Shenyang/princeton-mvpa-toolbox/) of the [original toolbox](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/) to solve errors in overloading MATLAB functions. 
 * Add the toolbox to MATLAB's path by doing one of the following
-  * Home > Set Path > Add Folder
+  * Home -> Set Path -> Add Folder -> add the toolbox directory
   * Use command `addpath /share/apps/princeton-mvpa-toolbox-master`
+* Call `mvpa_add_paths()` to add relevant subfolders to path.
 
-
-
+Now we are all set up for using the Princeton MVPA Toolbox in MATLAB.
 
 ---
 ## Introduction ##
 
-
-## Introduction ##
-
-
-
-## Introduction ##
-
-This tutorial will run through the basics of a single within-subject analysis, classifying fMRI brain states into different conditions using the multi-voxel pattern analysis methods. It assumes that you have read and carried out the [Setup](Setup.md).
+This tutorial will run through the basics of a single within-subject analysis, classifying fMRI brain states into different conditions using the multi-voxel pattern analysis (MVPA) methods. 
 
 Specifically, this analysis will use an AFNI dataset from Haxby et al (Science, 2001) that is provided with the toolbox, in which participants viewed different classes of visual objects. The goal of the analysis is to classify the distributed patterns of neural activity in order to predict psychological states (i.e., viewing a face) from the neural state (e.g., BOLD pattern in ventral temporal cortex).
 
-If you're interested in ANALYZE/SPM import/export rather than AFNI, see TutorialIntroSPM.
+> The Matlab code described below is reproduced from [tutorial\_easy.m](http://code.google.com/p/princeton-mvpa-toolbox/source/browse/trunk/core/tutorial_easy.m), which contains briefer inline comments than this narrative. For further information, see the main documentation in the [Manual](Manual.md) or the [Glossary](Glossary.md) for unfamiliar terms.
 
-The Matlab code described below is reproduced from [tutorial\_easy.m](http://code.google.com/p/princeton-mvpa-toolbox/source/browse/trunk/core/tutorial_easy.m), which contains briefer inline comments than this narrative. For further information, see the main documentation in the [Manual](Manual.md) or the [Glossary](Glossary.md) for unfamiliar terms.
 
-We called this document ''tutorial\_easy.htm''. Don't let that fool you. We've really done everything we can to trip you up with it. Just wait till you try TutorialAdv. It's so difficult and scary that small children will cry around the globe whenever a copy is downloaded. In the meantime, let us begin.
+Original quote from the tutorial:
+> We called this document ''tutorial\_easy.htm''. Don't let that fool you. We've really done everything we can to trip you up with it. Just wait till you try TutorialAdv. It's so difficult and scary that small children will cry around the globe whenever a copy is downloaded. In the meantime, let us begin.
 
+~~~~~~~~~~~~~~~~~~~~~
 
 ## What you will need to start with ##
 
