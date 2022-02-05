@@ -25,6 +25,13 @@ in order to provide a comprehensive walkthrough of the lab session on multivaria
   * use this command: `cd /share/data/class/fmri22/students/<your name>/week6`
   * use this function: `cd('/share/data/class/fmri22/students/<your name>/week6')`
 * Confirm your present working directory by typing `pwd` in the Command Window.
+* Check that you have these files in `nifti_set/working_set/`
+  * structural.nii
+  * mask_cat_select_vt.nii
+  * haxby8_r*.nii
+  * tutorial_regs.mat
+  * tutorial_runs.mat
+* save the relative path to data with `data_dir = 'nifti_set/working_set/';`
 
 ---
 ## Install the toolbox ##
@@ -41,94 +48,46 @@ Now we are all set up for using the Princeton MVPA Toolbox in MATLAB.
 
 This tutorial will run through the basics of a single within-subject analysis, classifying fMRI brain states into different conditions using the multi-voxel pattern analysis (MVPA) methods. 
 
-Specifically, this analysis will use an AFNI dataset from Haxby et al (Science, 2001) that is provided with the toolbox, in which participants viewed different classes of visual objects. The goal of the analysis is to classify the distributed patterns of neural activity in order to predict psychological states (i.e., viewing a face) from the neural state (e.g., BOLD pattern in ventral temporal cortex).
+We will use a single subject's data from the [Haxby et al. (2001)](https://www.science.org/doi/10.1126/science.1063736), in which the subject viewed lots of exemplars of 8 different types of images. T 8 categories are: face, house, cat, bottle, scissors, shoe, chair, and scrambled images.
 
-> The Matlab code described below is reproduced from [tutorial\_easy.m](http://code.google.com/p/princeton-mvpa-toolbox/source/browse/trunk/core/tutorial_easy.m), which contains briefer inline comments than this narrative. For further information, see the main documentation in the [Manual](Manual.md) or the [Glossary](Glossary.md) for unfamiliar terms.
+Each run contained a 9-TR block for each condition with rest in between and at either end. There are 10 runs of a single subject included in the dataset in this toolbox.
 
+![stimuli](https://callisto.ggsrv.com/imgsrv/FastFetch/UBER1/ZI-1300-2001-SEP28-IDSI-21-2)
+
+The goal of the analysis is to classify the distributed patterns of neural activity in order to predict psychological states (e.g., viewing a face) from the neural state from a certain brain region (e.g., BOLD pattern in ventral temporal cortex).
 
 Original quote from the tutorial:
 > We called this document ''tutorial\_easy.htm''. Don't let that fool you. We've really done everything we can to trip you up with it. Just wait till you try TutorialAdv. It's so difficult and scary that small children will cry around the globe whenever a copy is downloaded. In the meantime, let us begin.
 
-&&&&&&&&&#%$#%2231
 
-## What you will need to start with ##
-
-Here's what you need to run this tutorial (all of which should be included in the scripts and data tarballs in the [Downloads Tab](Downloads.md)):
-
-  * a working copy of Matlab (ideally [R14](https://code.google.com/p/princeton-mvpa-toolbox/source/detail?r=14) or more recent - see 'Compatibility' section in the [Manual](Manual.md))
-
-  * all of the .m files included in the main toolbox download (including [tutorial\_easy.m](http://code.google.com/p/princeton-mvpa-toolbox/source/browse/trunk/core/tutorial_easy.m))
-
-  * the sample dataset in AFNI format - ''haxby8\_r[1..10]+orig.BRIK'' and ''.HEAD''
-
-  * regressors information - ''tutorial\_regs.mat''
-
-  * runs information - ''tutorial\_runs.mat''
-
-  * a mask in AFNI format - ''mask\_cat\_select\_vt+orig.BRIK'' and ''.HEAD''
-
-Finally, you'll need all your paths to be set up properly, and to be in the right directory when you load up Matlab. See the 'Installation' section in the [Manual](Manual.md) for more information about this.
-
-
-## The Haxby 8 categories experiment ##
-
-The subject in this experiment viewed lots of exemplars of 8 different types of images.
-
-Each run contained a 9-TR block for each condition with rest in between and at either end. There are 10 runs of a single subject included in the dataset in this toolbox.
-
-Note that the individual stimulus presentations within a given category block might not align with the TRs.
-
-See the 'Sample data set' section in the [Manual](Manual.md) for more information.
-
-
-## The easy-like-sunday-morning tutorial ##
-
+---
+## Outline of MVPA ##
 The goal of this analysis is to teach a classifier to predict which class of object the subject is viewing on each trial. To do this, we need several bits of information:
 
-  * a ''pattern'' to classify
-
-The BOLD data itself, stored in AFNI's .BRIK/.HEAD format.
-
-  * a set of ''regressors''
-
-A matrix of condition labels (one row per condition) that identify each volume in the data. This is necessary for training the classifier.
-
-  * a ''selector''
-
-When dealing with classifiers, one cannot train and test the classifier on the same data. Doing so would lead to artifically inflated accuracy. So we will need a set of selectors that indicate which timepoints should be used for testing and which should be used for training.
-
-  * a ''mask''
-
-We don't want to include all the voxels from the brain in our analysis. We use boolean 3D spatial masks to label the voxels we want to keep and the voxels we want to exclude.
+  * a ''pattern'' to classify, which is BOLD data from (part of) the brian
+  * a set of ''regressors'', which is a matrix of condition labels that identify each volume/frame/TR in the data. This is necessary for training the classifier.
+  * a ''selector''. When dealing with classifiers, one cannot train and test the classifier on the same data. Doing so would lead to artificially inflated accuracy. So we will need a set of selectors that indicate which timepoints should be used for testing and which should be used for training.
+  * a ''mask'', which is a 3D boolean/binary matrix that labels the voxels we want to keep in the ''pattern''.
 
 
+---
 ### Initializing the subject (''subj'') structure ###
 
-This toolbox uses a single monolothic structure to house all of these types of information for an individual subject. As this is the main structure for each subject, we'll call it the ''subj'' structure.
+This toolbox uses a single monolithic structure to house all of these types of information for an individual subject. As this is the main structure for each subject, we'll call it the ''subj'' structure.
 
-Our analysis will begin by creating a subject structure, and loading the patterns, selectors, regressors and masks we need. Later, we will run the actual analysis by passing the subject structure to the classifier and supporting functions.
+Our analysis will begin by creating a subject structure, and loading the patterns, selectors, regressors, and masks we need. Later, we will run the actual analysis by passing the subject structure to the classifier and supporting functions.
 
 To initialize it for use with the toolbox, we need to specify what we're going to call the experiment ('haxby8') and a unique identifier for the subject ('tutorial\_subject'):
 
 ```
- >> subj = init_subj('haxby8','tutorial_subj');
-
->> summarize(subj);
-
-Subject 'tutorial_subj' in 'haxby8' experiment
-
-No pattern objects
-
-No regressors objects
-
-No selector objects
-
-No mask objects 
+>> subj = init_subj('haxby8','tutorial_subj');
+>> help init_subj
+>> summarize(subj)
 ```
 
 This displays the contents of our new subject structure.
 
-Eventually, you will have multiple objects in your structure of each type. For instance, once you've loaded in an AFNI dataset and z-scored it, you'll have two patterns. There is no limit to the number of objects of each type that can be contained within the subj structure.
+Eventually, you will have more and more objects in your structure of each type as you go through the steps of data processing and analysis.
 
 
 ### Ventral temporal with GLM mask ###
