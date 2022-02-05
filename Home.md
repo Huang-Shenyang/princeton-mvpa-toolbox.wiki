@@ -49,7 +49,7 @@ Specifically, this analysis will use an AFNI dataset from Haxby et al (Science, 
 Original quote from the tutorial:
 > We called this document ''tutorial\_easy.htm''. Don't let that fool you. We've really done everything we can to trip you up with it. Just wait till you try TutorialAdv. It's so difficult and scary that small children will cry around the globe whenever a copy is downloaded. In the meantime, let us begin.
 
-~~~~~~~~~~~~~~~~~~~~~
+&&&&&&&&&#%$#%2231
 
 ## What you will need to start with ##
 
