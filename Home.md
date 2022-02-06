@@ -9,7 +9,10 @@ This tutorial compiles information from several posts from the original toolbox 
 
 in order to provide a walkthrough of the lab session on multivariate pattern analysis (MVPA) on 2/20/2022.
 
-In case you might need, here is [a quick guide to MVPA and RSA concepts ](https://dibsmethodsmeetings.github.io/multivariate-pattern-analysis/) and a brief introduction to [MATLAB basics](https://dibsmethodsmeetings.github.io/matlab-basics/). 
+You may also want to check out these two tutorials on
+* [MVPA and RSA concepts](https://dibsmethodsmeetings.github.io/multivariate-pattern-analysis/), and 
+* [MATLAB basics](https://dibsmethodsmeetings.github.io/matlab-basics/).
+
 
 ---
 ## Setup ##
