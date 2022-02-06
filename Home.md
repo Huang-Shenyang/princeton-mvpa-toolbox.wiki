@@ -1,4 +1,4 @@
-### Reference ###
+## Reference ##
 This tutorial compiles information from several posts from the original toolbox Wiki, including 
 * [Setup](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/wiki/Setup)
 * [TutorialIntro](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/wiki/TutorialIntro)
@@ -9,6 +9,8 @@ This tutorial compiles information from several posts from the original toolbox 
 in order to provide a comprehensive walkthrough of the lab session on multivariate pattern analysis (MVPA) on 2/20/2022.
 
 ---
+## Lab instructions ##
+
 ### Setup ###
 * Connect to Dukeblue wifi or [vpn.duke.edu](vpn.duke.edu).
 * Login to the [NI server](https://dibs-niserv.ccn.duke.edu:3300/auth/) (instructions at "NI_server_login" in Sakai).
@@ -152,7 +154,7 @@ load(<filepath>);
 subj = set_mat(subj,'selector', 'runs', <variable name>);
 ```
 
-You should see that it contains 1210 integer labels, one for each TR, identifying which scanning run that TR came from.
+You should see that it contains 10*121 integer labels, one for each TR, identifying which scanning run that TR came from.
 
 
 ### Waypoint before further pre-classification steps ###
