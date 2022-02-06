@@ -55,7 +55,7 @@ Each run contained a 9-TR block for each condition with rest in between and at e
 The goal of the analysis is to classify the distributed patterns of neural activity in order to predict psychological states (e.g., viewing a face) from the neural state from a certain brain region (e.g., BOLD pattern in ventral temporal cortex).
 
 Original quote from the tutorial:
-> We called this document `tutorial\_easy.htm`. Don't let that fool you. We've really done everything we can to trip you up with it. Just wait till you try TutorialAdv. It's so difficult and scary that small children will cry around the globe whenever a copy is downloaded. In the meantime, let us begin.
+> We called this document `tutorial_easy.htm`. Don't let that fool you. We've really done everything we can to trip you up with it. Just wait till you try TutorialAdv. It's so difficult and scary that small children will cry around the globe whenever a copy is downloaded. In the meantime, let us begin.
 
 
 ---
@@ -71,7 +71,7 @@ The goal of this analysis is to teach a classifier to predict which class of obj
 ---
 ## Load data into MATLAB ##
 
-### Initializing the subject (`subj`) structure ###
+### Initializing the subject structure ###
 
 This toolbox uses a single monolithic structure to house all of these types of information for an individual subject. As this is the main structure for each subject, we'll call it the `subj` structure.
 
@@ -217,12 +217,6 @@ summarize(subj_fs_05,'objtype','mask')
 #### Task 6 ####
 * How many voxels are included in each of the newly generated masks, with a p-value threshold set to 0.001?
 * Why did ANOVA only remove a very small number of voxels in each case?
-
-
----
-### Pre-classification summary ###
-
-All the hard work has been done. Try nosing around the subj structure using the ''get\_object.m'' function to view the contents of the various objects that have been created.
 
 
 ---
