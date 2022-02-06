@@ -7,7 +7,9 @@ This tutorial compiles information from several posts from the original toolbox 
 * [Manual](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/wiki/Manual)
 * [Reference Datasets](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/releases/tag/data-sets)
 
-in order to provide a comprehensive walkthrough of the lab session on multivariate pattern analysis (MVPA) on 2/20/2022.
+in order to provide a walkthrough of the lab session on multivariate pattern analysis (MVPA) on 2/20/2022.
+
+In case you might need, here is [a quick guide to MVPA and RSA concepts ](https://dibsmethodsmeetings.github.io/multivariate-pattern-analysis/) and a brief introduction to [MATLAB basics](https://dibsmethodsmeetings.github.io/matlab-basics/). 
 
 ---
 ## Setup ##
