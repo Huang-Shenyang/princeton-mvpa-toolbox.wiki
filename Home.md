@@ -16,7 +16,7 @@ You may also want to check out these two tutorials on
 
 ---
 ## Setup ##
-* Connect to Dukeblue wifi or [vpn.duke.edu](vpn.duke.edu).
+* Connect to Dukeblue wifi or [vpn.duke.edu](https://vpn.duke.edu).
 * Login to the [NI server](https://dibs-niserv.ccn.duke.edu:3300/auth/) (instructions at "NI_server_login" in Sakai).
 * Copy `/share/data/class/fmri22/labs/week6` to `/share/data/class/fmri22/students/<your name>`
 * Click on Activities, click on the 9 dots to see all apps, then open MATLAB.
