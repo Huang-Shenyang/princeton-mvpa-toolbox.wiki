@@ -1,7 +1,4 @@
-# MVPA lab tutorial #
-
----
-## Reference ##
+### Reference ###
 This tutorial compiles information from several posts from the original toolbox Wiki, including 
 * [Setup](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/wiki/Setup)
 * [TutorialIntro](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/wiki/TutorialIntro)
@@ -12,7 +9,7 @@ This tutorial compiles information from several posts from the original toolbox 
 in order to provide a comprehensive walkthrough of the lab session on multivariate pattern analysis (MVPA) on 2/20/2022.
 
 ---
-## Setup ##
+### Setup ###
 * Connect to Dukeblue wifi or [vpn.duke.edu](vpn.duke.edu).
 * Login to the [NI server](https://dibs-niserv.ccn.duke.edu:3300/auth/) (instructions at "NI_server_login" in Sakai).
 * Copy `/share/data/class/fmri22/labs/week6` to `/share/data/class/fmri22/students/<your name>`
@@ -34,7 +31,7 @@ in order to provide a comprehensive walkthrough of the lab session on multivaria
 * save the relative path to data with `data_dir = 'nifti_set/working_set/';`
 
 ---
-## Install the toolbox ##
+### Install the toolbox ###
 * The `princeton-mvpa-toolbox` has already been downloaded into `/share/apps/princeton-mvpa-toolbox-master`. Note that we are using an [adapted version](https://github.com/Huang-Shenyang/princeton-mvpa-toolbox/) of the [original toolbox](https://github.com/PrincetonUniversity/princeton-mvpa-toolbox/) to solve errors in overloading MATLAB functions. 
 * Add the toolbox to MATLAB's path by doing one of the following
   * Home -> Set Path -> Add Folder -> add the toolbox directory
@@ -44,7 +41,7 @@ in order to provide a comprehensive walkthrough of the lab session on multivaria
 Now we are all set up for using the Princeton MVPA Toolbox in MATLAB.
 
 ---
-## Introduction ##
+### Introduction ###
 
 This tutorial will run through the basics of a single within-subject analysis, classifying fMRI brain states into different conditions using the multi-voxel pattern analysis (MVPA) methods. 
 
@@ -61,7 +58,7 @@ Original quote from the tutorial:
 
 
 ---
-## Outline of MVPA ##
+### Outline of MVPA ###
 The goal of this analysis is to teach a classifier to predict which class of object the subject is viewing on each trial. To do this, we need several bits of information:
 
   * a ''pattern'' to classify, which is BOLD data from (part of) the brian
@@ -79,275 +76,80 @@ Our analysis will begin by creating a subject structure, and loading the pattern
 
 To initialize it for use with the toolbox, we need to specify what we're going to call the experiment ('haxby8') and a unique identifier for the subject ('tutorial\_subject'):
 
+```{matlab}
+help init_subj
+subj = init_subj('haxby8','tutorial_subj');
+summarize(subj)
 ```
->> subj = init_subj('haxby8','tutorial_subj');
->> help init_subj
->> summarize(subj)
-```
-
-This displays the contents of our new subject structure.
 
 Eventually, you will have more and more objects in your structure of each type as you go through the steps of data processing and analysis.
 
+---
+### Load ventral temporal GLM mask ###
 
-### Ventral temporal with GLM mask ###
+#### Task 1####
+* Using fsleyes, overlay the mask 'VT_category-selective' on the structural image provided and take a screenshot. 
+* Explain the purpose of this mask in terms of the research question and if you see any issues with using this mask. 
 
-Before loading in our data, we first need to create a ''mask'' to restrict the voxels we want to allow through:
 
-```
->> subj = load_afni_mask(subj,'VT_category-selective','mask_cat_select_vt+orig');
-
-Setting all non-zero values in the mask_cat_select_vt+orig.BRIK mask to one
-
-Mask 'VT_category-selective' created by load_afni_pattern
-```
-
-This simply initializes a ''mask'' object called 'VT\_category\_selective' by loading in the AFNI files called ''mask\_cat\_select\_vt+orig.BRIK ''and ''.HEAD''.
-
-Note: this mask happens to be an anatomically-defined ventral temporal mask that has already had a GLM applied to further restrict the voxels. We're using this just to whittle down the number of voxels so that the tutorial runs quickly, but it isn't really scientifically legitimate (see [Manual](Manual.md) / Pre-classification / Peeking'' for more information). For a real analysis, you'd want to create your masks with the toolbox to avoid peeking (see the 'peeking' section in the [Manual](Manual.md)). See ''tutorial\_hard.htm'' for information on creating intra-cranial and whole-volume masks.
-
-To see how the ''subj ''structure looks now that the mask object has been added:
-
-```
- >> summarize(subj)
-
-Subject 'tutorial_subj' in 'haxby8' experiment
-
-No pattern objects
-
-No regressors objects
-
-No selector objects
-
-Masks - [ X x Y x Z ] [ nVox] 
-
-1) VT_category-selective - [ 64 x 64 x 40] [ 577]
+Now load the mask to MATLAB with the following function, while replacing the field enclosed in <>:
+```{matlab}
+subj = load_spm_mask(subj, 'VT_category-selective', <path to mask file>);
 ```
 
-You may have to widen this window in order to stop the lines from wrapping round messily.
+Note: this mask happens to be an anatomically-defined ventral temporal mask **that has already had a GLM applied** to further restrict the voxels. We're using this just to whittle down the number of voxels so that the tutorial runs quickly, but it isn't really scientifically legitimate because it is peeking into the data before classification. For a real analysis, you'd want to create your masks without peeking.
 
-If we want to examine our handiwork, we can see how the mask object is stored:
-
-```
- >> mask = get_object(subj,'mask','VT_category-selective') 
-
-mask =
-
-name: 'VT_category-selective'
-
-header: [1x1 struct]
-
-mat: [64x64x40 double]
-
-matsize: [64 64 40]
-
-group_name: ''
-
-derived_from: ''
-
-created: [1x1 struct]
-
-thresh: NaN
-
-nvox: 577
-
-last_modified: '050821_1812_11' 
+To see how the ''subj'' structure looks now that the mask object has been added:
+```{matlab}
+summarize(subj)
 ```
 
-The ''mat'' field is the key to all the objects. In the case of a mask, it's a boolean 3D volume. Only voxels with a 1 in this matrix will be loaded in from the data in the next step. We'll ignore all the other fields for now, and come back to them later.
 
-N.B. At various stages, fields like 'last\_modified' will contain date and time information in YYMMDD\_HHMM\_SS format. The information on your screen will obviously be different from that presented here.
+---
+### Load fMRI data ###
 
-### EPI pattern ###
-
-Loading in the data is almost as simple. We're going to create a ''pattern'' object called 'epi' to store our raw EPI voxel data. This pattern is only going to include voxels that were allowed through by the mask we just created called 'VT\_category-selective'.
-
-Because your data may be big and stored in multiple AFNI BRIK/HEAD file pairs, ''load\_afni\_pattern.m'' takes a cell array of strings as its ''filenames'' argument (ignoring the ''.BRIK'' extention). We will create this list first.
-
-```
- >> for i=1:10 
-
-raw_filenames{i} = sprintf('haxby8_r%i+orig',i);
-
+Use a for loop to iterate over the 10 functional files
+```{matlab}
+for i=1:10
+    raw_filenames{i} = [data_dir 'haxby8_r' num2str(i) '.nii']; 
 end
 
->> subj = load_afni_pattern(subj,'epi','VT_category-selective',raw_filenames); 
-
-Starting to load AFNI pattern from 10 BRIK files
-
-1 2 3 4 5 6 7 8 9 10
-
-Pattern 'epi' created by load_afni_pattern
+subj = load_spm_pattern(subj, 'epi', 'VT_category-elective', raw_filenames);
 ```
 
-Note: this can take a little while for large datasets, even if most of the voxels are being masked away. It will also take up lots of RAM while it's loading - as a general rule of thumb, having twice as much RAM as the biggest object that you need to manipulate is the bare minimum that is usable. Reading it in one run at a time helps greatly, as can masking which voxels are included.
+#### Task 2 ####
+* In the output of `summarize(subj)`, what is Patterns-'epi'? 
+* What does the 577 x 1210 matrix contain? Explain the information by looking at each row and at each column.
 
-Now the ''subj'' structure has now been updated with a new ''pattern'' object:
 
-```
- >> summarize(subj)
+---
+### Label the functional data ###
 
-Subject 'tutorial_subj' in 'haxby8' experiment
+This original toolbox refers to what we call labels *condition regressors*, which provide information about the conditions each TR belongs to--just like the regressors matrix that a GLM would use. 
 
-Patterns - [ nVox x nTRs]
+That information is stored in 'tutorial_regs.mat' as a variable named `regs`. Make appropriate changes to get MATLAB working.
 
-1) epi - [ 577 x 1210]
-
-No regressors objects
-
-No selector objects
-
-Masks -  [ X x Y x Z ] [ nVox]
-
-1) VT_category-selective - [ 64 x 64 x 40] [ 577] 
+```{matlab}
+subj = init_object(subj,'regressors','conds');
+load(<filepath>);
+subj = set_mat(subj, 'regressors', 'conds', <variable name>);
+condnames = {'face','house','cat','bottle','scissors','shoe','chair','scramble'};
+subj = set_objfield(subj,'regressors','conds','condnames',condnames);
 ```
 
-Let's look at the contents of this new pattern object:
+#### Task 3 ####
+* Look at the conditions by either looking into the regs variable or in MATLAB workspace or visualize it using `imagesc(regs); colorbar;`.
+* Take a screenshot and explain what you can tell about the task structure. 
 
-```
- >> pats = get_object(subj,'pattern','epi') 
 
-pats =
+---
+### Task run information ###
 
-name: 'epi'
-
-header: [1x1 struct]
-
-mat: [577x1210 double]
-
-matsize: [577 1210]
-
-group_name: ''
-
-derived_from: ''
-
-created: [1x1 struct]
-
-masked_by: 'VT_category-selective'
-
-last_modified: '050821_1815_45' 
-```
-
-This ''pattern'' object is broadly similar to the mask object. Only 577 voxels were allowed through the mask (which corresponds to the number of non-zero points in the 3D boolean mask), and there are 1210 TR timepoints.
-
-One main difference between the mask and pattern is that the values (for the raw EPI voxel activities) are stored as a 2D matrix (''voxels x timepoints'') in the ''mat'' field. The 3D information about their location has been discarded to make manipulating the data easier and more memory-efficient.
-
-However, notice that the name of the mask used to decide which voxels are allowed through is stored in the 'masked\_by' field. This is essential, because when you decide that you do want to know where a voxel sits inside the brain, or even identify which voxel is which between differently-masked patterns, you'll need to refer to their position in the 3D volume in the mask ''mat'' that was used to create them. This is discussed in the 'Advanced - Figuring out which voxel is which, and where' section in the [Manual](Manual.md).
-
-### Condition regressors ###
-
-We're going to start by loading in our regressors matrix from a pre-prepared file. The regressors matrix stores information about which conditions each TR belongs to. It's like the regressors matrix that a GLM would use. We will give this set of regressors the name 'conds'. We will need the regressors later for training our classifier about which TRs are which.
-
-```
->> subj = init_object(subj,'regressors','conds');
-```
-
-The ''mat'' field is empty initially, so let's load in the actual regressors matrix we're going to use from the pre-prepared ''tutorial\_regs.mat'' file.
-
-```
->> load('tutorial_regs');
-```
-
-This will load in a variable called ''regs'' which is just a matrix of conditions x timepoints (8 x 1210).
-
-```
- >> whos regs 
-
-Name Size Bytes Class
-
-regs 8x1210 77440 double array
-
-Grand total is 9680 elements using 77440 bytes 
-```
-
-Don't worry if the byte sizes of your variables are slightly different.
-
-Now, we're going to store the matrix that we just loaded inside our newly-initialized ''regressors'' object.
-
-```
->> subj = set_mat(subj,'regressors','conds',regs);
-```
-
-Finally, let's just append some information about the 8 conditions in this regressors matrix.
-
-```
->> condnames = {'face','house','cat','bottle','scissors','shoe','chair','scramble'};
-
->> subj = set_objfield(subj,'regressors','conds','condnames',condnames);
-```
-
-This latter command just appended the ''condnames'' cell array of strings to a field called 'condnames' in the regressors object called 'conds'. Let's put that in the order the arguments appear in the function: we have a subject structure called ''subj'', which contains a ''regressors'' object called ''conds'', which contains a field called ''condnames'', into which we want to put the contents of our variables 'condnames'. Note that the variable 'condnames' and the field 'condnames' don't have to have the same name, but it's often easier to tell what's what if they do.
-
-Let's make things a bit more concrete by examining our newly-created regressors object:
-
-```
->> condsobj= get_object(subj,'regressors','conds') 
-
-condsobj =
-
-name: 'conds'
-
-header: [1x1 struct]
-
-mat: [8x1210 double]
-
-matsize: [8 1210]
-
-group_name: ''
-
-derived_from: ''
-
-created: [1x1 struct]
-
-condnames: {1x8 cell}
-
-last_modified: '050821_1821_09' 
-```
-
-As noted, all objects have a ''mat'' field which stores their main data, and suitably, this is where the regressors matrix has now been stored. As expected, there are 8 conditions. Note that, like the ''epi'' pattern, the regressors matrix stores time on the 2nd dimension, and that again there are 1210 TRs for this experiment.
-
-Depending on the size of your screen, the ''condnames'' cell array may show the condition names that have been stored, or it might just show that there are 8 string cells.
-
-### Runs selector ###
-
-Now, we're going to repeat the same process to store information about which of the 10 runs (i.e. scanning sessions) each TR came from. This is stored simply as a row-vector with the same number of timepoints as the regressors, containing 1s, 2s, 3s, etc. This goes in a ''selector'' object (think of these as a set of 'timelabels'), which we'll call 'runs':
-
-```
->> subj = init_object(subj,'selector','runs'); 
-
->> load('tutorial_runs'); 
-
->> subj = set_mat(subj,'selector','runs',runs); 
-```
-
-The newly-created selectors object looks very similar to the other objects:
-
-```
->> runs = get_object(subj,'selector','runs') 
-
-runs =
-
-name: 'runs'
-
-header: [1x1 struct]
-
-mat: [1x1210 double]
-
-matsize: [1 1210]
-
-group_name: ''
-
-derived_from: ''
-
-created: [1x1 struct]
-
-last_modified: '050821_1823_27' 
-```
-
-Try examining the contents of the ''runs'' selector matrix yourself (the 1x1210 ''mat'' field) as before, using:
-
-```
->> runs = get_mat(subj,'selector','runs');
+We need to know which scanning session each TR comes from, as that information is crucial for setting up the classifier. The run information is stored in 'tutorial_runs.mat' as a variable named `runs`. Make appropriate changes to get MATLAB working.
+```{matlab}
+subj = init_object(subj, 'selector', 'runs');
+load(<filepath>);
+subj = set_mat(subj,'selector', 'runs', <variable name>);
 ```
 
 You should see that it contains 1210 integer labels, one for each TR, identifying which scanning run that TR came from.
