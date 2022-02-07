@@ -137,7 +137,7 @@ Remember that 'VT_category-elective' is the mask of the ventral temporal cortex 
 
 This original toolbox refers to what we call labels *condition regressors*, which provide information about the conditions each TR belongs to--just like the regressors matrix that a GLM would use. 
 
-That information is stored in 'tutorial_regs.mat' as a variable named `regs`. Make appropriate changes to get MATLAB working.
+That information is stored in 'tutorial_regs.mat' as a variable named `regs`. Let us use the following code (and make appropriate changes) to get MATLAB working.
 
 ```{matlab}
 subj = init_object(subj,'regressors','conds');
