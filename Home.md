@@ -51,7 +51,7 @@ Now we are all set up for using the Princeton MVPA Toolbox in MATLAB.
 
 This tutorial will run through the basics of a single within-subject analysis, classifying fMRI brain states into different conditions using the multi-voxel pattern analysis (MVPA) methods. 
 
-We will use a single subject's data from the [Haxby et al. (2001)](https://www.science.org/doi/10.1126/science.1063736), in which the subject viewed lots of exemplars of 8 different types of images. T 8 categories are: face, house, cat, bottle, scissors, shoe, chair, and scrambled images.
+We will use a single subject's data from the [Haxby et al. (2001)](https://www.science.org/doi/10.1126/science.1063736), in which the subject viewed lots of exemplars of 8 different types of images. The 8 categories are: face, house, cat, bottle, scissors, shoe, chair, and scrambled images.
 
 Each run contained a 9-TR block for each condition with rest in between and at either end. There are 10 runs of a single subject included in the dataset in this toolbox.
 
