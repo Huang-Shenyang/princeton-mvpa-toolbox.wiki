@@ -125,6 +125,8 @@ end
 subj = load_spm_pattern(subj, 'epi', 'VT_category-elective', raw_filenames);
 ```
 
+Remember that 'VT_category-elective' is the mask of the ventral temporal cortex we loaded just now. 
+
 #### Task 2 ####
 * In the output of `summarize(subj)`, what is Patterns-'epi'? 
 * What does the 577 x 1210 matrix contain? Explain the information by looking at each row and at each column.
