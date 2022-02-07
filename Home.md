@@ -197,7 +197,7 @@ Examine the new selectors
 ```{matlab}
 summarize(subj_TRselector, 'objtype', 'selector');
 ```
-#### Task 5 ####
+#### Task 4 ####
 * Explain what is plotted in this figure and why we need this variable.
 
 For each of the 10 new selectors, we see a bunch of '2's and '1's in `subj_TRselector.selectors{x}.mat`. In those arrays, '1's signify TRs that will be used as training data for the classifier for this iteration. These '1' TRs will also be used for feature selection later. The '2's label the testing data TRs and will be ignored in feature selection to avoid peeking. 
@@ -221,7 +221,7 @@ subj_fs_001 = feature_select(subj_TRselector, 'epi_z', 'conds', 'runs_xval', 'th
 summarize(subj_fs_05,'objtype','mask')
 ```
 
-#### Task 6 ####
+#### Task 5 ####
 * How many voxels are included in each of the newly generated masks, with a p-value threshold set to 0.001?
 * Why did ANOVA only remove a very small number of voxels in each case?
 
@@ -281,7 +281,7 @@ subj_norest_fs_05 = feature_select(subj_TRselector_norest,'epi_z','conds','runs_
 [subj_norest_fs_05, results_norest_fs_05] = cross_validation(subj_norest_fs_05,'epi_z','conds','runs_xval','epi_z_thresh0.05',class_args);
 ```
 
-#### Task 7 ####
+#### Task 6 ####
 * Why does classification accuracy improve when we exclude rest TRs?
 ```{matlab}
 results_fs_05.total_perf
